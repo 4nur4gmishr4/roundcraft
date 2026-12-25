@@ -271,8 +271,8 @@ export default function ResumeUpload() {
           <Panel title="02 / Request a review">
             <div className="stack">
               <p>Get suggestions about clarity, structure and experience relevance.</p>
-              <Consent checked={analyzeConsent} onChange={setAnalyzeConsent}>
-                I agree to send relevant extracted resume text to the configured model provider for
+              <Consent provider checked={analyzeConsent} onChange={setAnalyzeConsent}>
+                I confirm this resume is anonymized and agree to send relevant extracted text to the configured model provider for
                 this review.
               </Consent>
               <button
@@ -314,8 +314,8 @@ export default function ResumeUpload() {
                   maxLength={12000}
                 />
               </label>
-              <Consent checked={matchConsent} onChange={setMatchConsent}>
-                I agree to send relevant text from the resume and job description to the model
+              <Consent provider checked={matchConsent} onChange={setMatchConsent}>
+                I confirm the resume and job description are anonymized and agree to send relevant text to the model
                 provider to generate a comparison.
               </Consent>
               <button

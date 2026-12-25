@@ -38,7 +38,7 @@ export default function MockInterview() {
     [error, setError] = useState(''),
     [restoring, setRestoring] = useState(!sessionId),
     [consent, setConsent] = useState(false),
-    [answerConsent, setAnswerConsent] = useState(Boolean(sessionId && questions.length)),
+    [answerConsent, setAnswerConsent] = useState(false),
     [restoreError, setRestoreError] = useState(''),
     [restoreAttempt, setRestoreAttempt] = useState(0),
     [feedback, setFeedback] = useState<{
@@ -297,8 +297,8 @@ export default function MockInterview() {
                       All {questionCount} questions have been submitted or skipped. Finish the
                       session to generate a consolidated report.
                     </p>
-                    <Consent checked={consent} onChange={setConsent}>
-                      I agree to use my submitted answers to generate the final feedback report.
+                    <Consent provider checked={consent} onChange={setConsent}>
+                      I agree to send my submitted answers to the configured model provider for the final feedback report.
                     </Consent>
                     {error && <Notice kind="error">{error}</Notice>}
                     <button
@@ -409,7 +409,7 @@ export default function MockInterview() {
                             </div>
                           </div>
                           {!answerConsent && (
-                            <Consent checked={answerConsent} onChange={setAnswerConsent}>
+                            <Consent provider checked={answerConsent} onChange={setAnswerConsent}>
                               I agree to send the answers I submit to the configured model provider
                               for this practice round.
                             </Consent>

@@ -22,6 +22,21 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 Without provider keys, local account and document operations can run, but AI-assisted requests return an unavailable response. Only set frontend VITE_FIREBASE_* variables when a Firebase project is intentionally configured. Never expose backend or AI-provider secrets through VITE_* variables; these are compiled into public frontend assets.
 
+
+## Free-tier model configuration
+
+Keep paid billing disabled and use only accounts that are eligible for these documented free allowances. A key alone does not prove that a provider is free, available, or permitted for your data.
+
+| Provider | Model ID | Requirement |
+|---|---|---|
+| Gemini | `gemini-3.5-flash-lite` | [Free-tier pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite) on an eligible unbilled project |
+| OpenRouter | `openai/gpt-oss-120b:free` | [Explicit free variant](https://openrouter.ai/openai/gpt-oss-120b:free); keep the `:free` suffix |
+| Groq | `openai/gpt-oss-120b` | [Free-plan rate limits](https://console.groq.com/docs/rate-limits); never enable a paid account for this deployment |
+
+The optional Cerebras integration is not part of the verified free-tier configuration; leave its key blank. Free quotas, access, and model availability can change. Do not enable paid billing or deploy a different model without verifying its current terms and cost. Free-plan limits cover actual provider attempts, and fallback can consume quota from multiple services.
+
+Use synthetic or anonymized, non-confidential content. Model providers may retain prompts and responses, and some free plans use them to improve products or models. Google explicitly describes how [unpaid services use submitted content](https://ai.google.dev/gemini-api/terms). OpenRouter routes according to endpoint policies and account settings ([privacy and routing](https://openrouter.ai/docs/faq)). Redaction cannot ensure anonymity; do not submit personal or confidential material. Local deletion does not erase provider-side records.
+
 ## Production layout
 
 - Build the frontend with the committed npm lockfile, using Node.js 24.15+ LTS.

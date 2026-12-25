@@ -1567,3 +1567,5 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+.provider-consent { display: block; margin-top: 6px; line-height: 1.5; font-size: 0.85em; }

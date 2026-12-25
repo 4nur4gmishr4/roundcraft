@@ -210,7 +210,7 @@ export default function InterviewSetup() {
           </Panel>
           <Panel title="Ready to practice?">
             <div className="stack">
-              <Consent checked={consent} onChange={setConsent}>
+              <Consent provider checked={consent} onChange={setConsent}>
                 I agree to send these interview settings, selected skills and the answers I submit
                 to the configured model provider for practice and feedback.
               </Consent>

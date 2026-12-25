@@ -46,7 +46,7 @@ Interview state resides on the backend. Resume and feedback data are scoped to t
 
 ## Privacy boundary
 
-Browser → Roundcraft API → configured AI provider. Document upload requires separate consent to server-side parsing and persistence; it does not itself contact a model. Sending extracted resume text, an answer, job description or company request for a model operation requires explicit confirmation. Provider fallback can expose the same input to more than one configured service if earlier providers fail; use only providers approved for the data you process. Avoid submitting confidential or sensitive personal information. See the relevant provider terms before enabling an integration.
+Browser → Roundcraft API → configured AI provider. Document upload requires separate consent to server-side parsing and persistence; it does not itself contact a model. Sending extracted resume text, an answer, job description or company request for a model operation requires explicit confirmation. Provider fallback can expose the same input to more than one configured service if earlier providers fail; use only providers approved for the data you process. Free providers may retain or use input/output for product or model improvement. Use anonymized practice content only; automated email, phone, known-account-name and URL redaction is best effort, not anonymization. Resume review sends opaque references instead of original URLs and resolves returned aliases locally. See the relevant provider terms before enabling an integration.
 
 Voice features depend on the browser's Speech APIs and available voices. Some browsers may use online recognition. Text input is always the fallback. Do not present browser speech recognition as a local-only guarantee.
 

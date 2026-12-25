@@ -8,7 +8,7 @@ from app.db.database import get_db
 from app.models.models import InterviewSession, Question, Answer, User, FeedbackReport
 from app.auth.routes import get_current_user
 from app.services import ai_service
-from app.core.security import require_consent, redact_text
+from app.core.security import require_consent, redact_text, redact_identity
 from app.core.quota import reserve_ai, claim_operation
 
 router = APIRouter()
@@ -74,8 +74,9 @@ async def setup_interview(req: SetupRequest, user: User = Depends(get_current_us
     require_consent(req.consent)
     reserve_ai(db, user.id)
     generated = await ai_service.generate_interview_questions(
-        role=req.role, company=req.company, persona=req.persona, rigor_level=req.rigorLevel,
-        skills=req.skills, num_questions=5)
+        role=redact_identity(req.role, user), company=redact_identity(req.company, user),
+        persona=redact_identity(req.persona, user), rigor_level=req.rigorLevel,
+        skills=[redact_identity(skill, user) for skill in req.skills], num_questions=5)
     # Never persist an incomplete setup.
     try:
         questions = [ai_service.InterviewQuestion.model_validate(q) for q in generated]
@@ -148,8 +149,10 @@ async def submit_answer(question_id: str, req: AnswerRequest, user: User = Depen
         else:
             require_consent(req.consent)
             reserve_ai(db, user.id)
-            evaluation = await ai_service.evaluate_answer(question=question.text, answer=candidate_text,
-                                                           role=session.role, company=session.company)
+            evaluation = await ai_service.evaluate_answer(question=redact_identity(question.text, user),
+                                                           answer=redact_identity(candidate_text, user),
+                                                           role=redact_identity(session.role, user),
+                                                           company=redact_identity(session.company, user))
             try:
                 evaluation = ai_service.Evaluation.model_validate(evaluation).model_dump()
             except (ValueError, TypeError):
@@ -213,10 +216,11 @@ async def finalize_interview(session_id: str, req: ConsentRequest, user: User = 
         submitted = [a for a in answers if a.confidence != "skipped"]
         if submitted:
             reserve_ai(db, user.id)
-            pairs = [{"category": q.category, "question": redact_text(q.text),
-                      "answer": redact_text(answer_map[q.id].text) or "[Skipped]"} for q in questions]
+            pairs = [{"category": q.category, "question": redact_identity(q.text, user),
+                      "answer": redact_identity(answer_map[q.id].text, user) or "[Skipped]"} for q in questions]
             summary = await ai_service.generate_session_feedback(questions_and_answers=pairs,
-                                                                   role=session.role, company=session.company)
+                                                                   role=redact_identity(session.role, user),
+                                                                   company=redact_identity(session.company, user))
             try:
                 summary = ai_service.SessionFeedback.model_validate(summary).model_dump()
             except (ValueError, TypeError):
@@ -255,4 +259,4 @@ async def get_company_prep(company_name: str, consent: bool = Query(False),
         raise HTTPException(422, "Enter a company name between 1 and 120 characters.")
     require_consent(consent)
     reserve_ai(db, user.id)
-    return await ai_service.generate_company_prep(company_name)
+    return await ai_service.generate_company_prep(redact_identity(company_name, user))

@@ -34,9 +34,9 @@ class Settings:
     GROQ_API_KEY = configured_key("GROQ_API_KEY")
     OPENROUTER_API_KEY = configured_key("OPENROUTER_API_KEY")
     CEREBRAS_API_KEY = configured_key("CEREBRAS_API_KEY")
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-    GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-120b:free")
     CEREBRAS_MODEL = os.getenv("CEREBRAS_MODEL", "llama3.1-8b")
     UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploads")  # legacy cleanup only
     MAX_FILE_SIZE = 5 * 1024 * 1024

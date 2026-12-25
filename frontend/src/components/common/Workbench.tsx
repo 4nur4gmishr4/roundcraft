@@ -245,15 +245,26 @@ export function Consent({
   checked,
   onChange,
   children,
+  provider = false,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   children: ReactNode;
+  provider?: boolean;
 }) {
   return (
     <label className="consent">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{children}</span>
+      <span>
+        {children}
+        {provider && (
+          <small className="provider-consent">
+            Free model providers may retain input and output or use it to improve their services or
+            models. Use anonymized practice content only; remove personal and confidential
+            information first. More than one provider may process data if fallback is needed.
+          </small>
+        )}
+      </span>
     </label>
   );
 }

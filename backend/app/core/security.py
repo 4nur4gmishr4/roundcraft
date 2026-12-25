@@ -49,6 +49,16 @@ def redact_text(value: str) -> str:
     return value
 
 
+def redact_identity(value: str, user) -> str:
+    """Remove known account identity before provider processing; not full anonymization."""
+    value = redact_text(value)
+    name = " ".join(f"{user.first_name} {user.last_name}".split())
+    if len(name) >= 3:
+        pattern = r"(?<!\w)" + r"\s+".join(re.escape(part) for part in name.split()) + r"(?!\w)"
+        value = re.sub(pattern, "[name removed]", value, flags=re.I)
+    return value
+
+
 def require_consent(value: bool):
     if value is not True:
         raise HTTPException(400, "Consent is required before sending data to AI providers.")

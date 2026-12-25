@@ -1,5 +1,6 @@
 """Local API regression tests. Synthetic documents, isolated SQLite, no real AI."""
 import io
+import json
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -368,6 +369,42 @@ class AIValidationTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ai_service.AIProviderError):
                 await ai_service.evaluate_answer("Q","A","Dev","Demo")
             self.assertEqual(calls,["first"])
+
+    async def test_outbound_redaction_nested_and_before_json(self):
+        from types import SimpleNamespace
+        from app.core.security import redact_identity
+        candidate = SimpleNamespace(first_name="Test", last_name="User")
+        self.assertNotIn("Test", redact_identity("Test\nUser", candidate))
+        valid = ai_service.AIResponse(json.dumps(EVAL), "demo", "", 0)
+        with patch.object(ai_service, "providers", return_value=[("first", "demo", "model")]), \
+             patch.object(ai_service, "call_provider", new=AsyncMock(return_value=valid)) as model:
+            await ai_service.generate_structured(ai_service.Evaluation, "Practice.", {
+                "entries": [{"answer": "candidate@example.com +1 (123) 456-7890 https://example.com/private"}],
+            })
+        prompt = model.await_args.args[4]
+        self.assertNotIn("candidate@example.com", prompt)
+        self.assertNotIn("456-7890", prompt)
+        self.assertNotIn("example.com/private", prompt)
+        self.assertIn("[email removed]", prompt)
+        self.assertIn("[link removed]", prompt)
+
+    async def test_resume_provider_receives_opaque_links_only(self):
+        source = "Portfolio https://example.com/private-project. Email candidate@example.com"
+        alias = "https://roundcraft.invalid/link-1"
+        response = dict(RESUME, allLinksFound=[alias, "https://invented.example/"],
+                        projects=[{"name": "Project", "github": alias, "live": "https://invented.example/",
+                                   "stack": "Python", "impact": "Practice"}])
+        with patch.object(ai_service, "providers", return_value=[("first", "demo", "model")]), \
+             patch.object(ai_service, "call_provider", new=AsyncMock(return_value=ai_service.AIResponse(
+                 json.dumps(response), "demo", "", 0))) as model:
+            output = await ai_service.analyze_resume(source)
+        prompt = model.await_args.args[4]
+        self.assertNotIn("example.com/private-project", prompt)
+        self.assertNotIn("candidate@example.com", prompt)
+        self.assertIn(alias, prompt)
+        self.assertEqual(output["allLinksFound"], ["https://example.com/private-project"])
+        self.assertEqual(output["projects"][0]["github"], "https://example.com/private-project")
+        self.assertEqual(output["projects"][0]["live"], "Not Found")
 
     async def test_malicious_link_removed(self):
         self.assertEqual(ai_service.safe_link("javascript:alert(1)"),"#")

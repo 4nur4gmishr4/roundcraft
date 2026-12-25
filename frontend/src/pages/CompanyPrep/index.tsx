@@ -71,7 +71,7 @@ export default function CompanyPrep() {
                 disabled={loading}
               />
             </label>
-            <Consent checked={consent} onChange={setConsent}>
+            <Consent provider checked={consent} onChange={setConsent}>
               I agree to send the company name to the model provider to generate this brief.
             </Consent>
             {error && <Notice kind="error">{error}</Notice>}

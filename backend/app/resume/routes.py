@@ -9,7 +9,7 @@ from app.models.models import Resume, User
 from app.auth.routes import get_current_user
 from app.core.config import settings
 from app.core.quota import reserve_ai, claim_operation
-from app.core.security import require_consent, request_limiter, redact_text
+from app.core.security import require_consent, request_limiter, redact_text, redact_identity
 from app.resume.files import extract_document, clean_filename, remove_legacy_upload
 from app.services import ai_service
 
@@ -138,7 +138,7 @@ async def run_resume_analysis(resume_id: str, req: ConsentRequest, user: User = 
         if cached is not None:
             return cached
         reserve_ai(db, user.id)
-        analysis = await ai_service.analyze_resume(redact_text(resume.parsed_text))
+        analysis = await ai_service.analyze_resume(redact_identity(resume.parsed_text, user))
         analysis = ai_service.restrict_resume_links(ai_service.ResumeAnalysis.model_validate(analysis).model_dump(), resume.parsed_text)
         resume.analysis = analysis
         db.commit()
@@ -153,4 +153,4 @@ async def match_resume_to_job(resume_id: str, req: MatchRequest, user: User = De
     if not resume.parsed_text:
         raise HTTPException(400, "Resume contains no readable text.")
     reserve_ai(db, user.id)
-    return await ai_service.analyze_job_match(redact_text(resume.parsed_text), redact_text(req.jobDescription))
+    return await ai_service.analyze_job_match(redact_identity(resume.parsed_text, user), redact_identity(req.jobDescription, user))
