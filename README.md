@@ -95,3 +95,5 @@ Install the local backend environment and browser dependency first. This command
 - [Testing and limitations](docs/QUALITY.md)
 
 Maintainer: **Anurag Mishra**. Roundcraft continues the PrepMate AI source and Git history. Dependency and asset licenses remain with their respective owners.
+
+[Release status and verified versions](docs/RELEASE-STATUS.md)
